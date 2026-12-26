@@ -1,196 +1,165 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Absensi Kehadiran</title>
-    <style>
-        body { font-family: Arial, sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; padding: 20px; margin: 0; }
-        .container { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); max-width: 400px; width: 100%; text-align: center; }
-        h2 { color: #333; margin-bottom: 15px; }
-        select { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 16px; background-color: white; }
-        .btn-camera { display: block; width: 100%; padding: 14px; margin-top: 15px; background-color: #007bff; color: white; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; box-sizing: border-box; }
-        input[type="file"] { display: none; }
-        canvas { width: 100%; border-radius: 8px; margin-top: 15px; display: none; border: 1px solid #ddd; }
-        .btn-submit { width: 100%; padding: 14px; margin-top: 12px; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; background-color: #28a745; color: white; display: none; }
-        .status { margin-top: 15px; font-size: 14px; font-weight: bold; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Absensi Kehadiran</title>
+  <style>
+    body { font-family: Arial, sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; padding: 20px; margin: 0; }
+    .container { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); max-width: 400px; width: 100%; text-align: center; }
+    h2 { color: #333; margin-bottom: 15px; }
+    select { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 16px; background-color: white; }
+    .btn-camera { display: block; width: 100%; padding: 14px; margin-top: 15px; background-color: #007bff; color: white; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; box-sizing: border-box; }
+    input[type="file"] { display: none; }
+    canvas { width: 100%; border-radius: 8px; margin-top: 15px; display: none; border: 1px solid #ddd; }
+    .btn-submit { width: 100%; padding: 14px; margin-top: 12px; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; background-color: #28a745; color: white; display: none; }
+    .status { margin-top: 15px; font-size: 14px; font-weight: bold; }
+  </style>
 </head>
 <body>
 
 <div class="container">
-    <h2>Absensi Kehadiran</h2>
-    
-    <!-- Daftar pilihan nama persis sesuai urutan di Sheet2 -->
-    <select id="nama" required>
-        <option value="">-- Pilih Nama Karyawan --</option>
-        <option value="Muhammad Ricki Prayuda">Muhammad Ricki Prayuda</option>
-        <option value="Arfan Alfarisy">Arfan Alfarisy</option>
-        <option value="Syahfik">Syahfik</option>
-        <option value="Imam Fauzi">Imam Fauzi</option>
-        <option value="Tajul Arhaes">Tajul Arhaes</option>
-        <option value="Adi Ronaldi">Adi Ronaldi</option>
-        <option value="Agib Ibnu">Agib Ibnu</option>
-        <option value="Ahmad Faisal">Ahmad Faisal</option>
-        <option value="ALEXANDER ROBERTO">ALEXANDER ROBERTO</option>
-        <option value="ANDRI SHEF CENGKO">ANDRI SHEF CENGKO</option>
-        <option value="Ariansyah">Ariansyah</option>
-        <option value="Amian">Amian</option>
-        <option value="Aufa Habibi">Aufa Habibi</option>
-        <option value="Dwiki Pradana">Dwiki Pradana</option>
-        <option value="Elih">Elih</option>
-        <option value="Fransiskus Dewa">Fransiskus Dewa</option>
-        <option value="Nandi Aziz">Nandi Aziz</option>
-        <option value="Riki Fadilah">Riki Fadilah</option>
-        <option value="ROY CAVALLERA">ROY CAVALLERA</option>
-        <option value="Abdul Jailani">Abdul Jailani</option>
-        <option value="Ajis Julpani">Ajis Julpani</option>
-        <option value="Muhammad Adam Azhari">Muhammad Adam Azhari</option>
-        <option value="Ray Steven">Ray Steven</option>
-        <option value="Suhendi">Suhendi</option>
-        <option value="Syafrizal Suhendar">Syafrizal Suhendar</option>
-        <option value="Yudha">Yudha</option>
-        <option value="Teguh">Teguh</option>
-    </select>
-    
-    <select id="keterangan" onchange="cekPilihanBreak()">
-        <option value="Masuk">Absen Masuk</option>
-        <option value="Break">Absen Break (Istirahat)</option>
-        <option value="Pulang">Absen Pulang</option>
-    </select>
+  <h2>Absensi Kehadiran</h2>
 
-    <!-- Pilihan durasi istirahat 1:30 dan 2:30 -->
-    <select id="durasiBreak" style="display: none; background-color: #fff8e1; border-color: #ffc107;">
-        <option value="1:30">Istirahat 1:30 (Satu Jam Setengah)</option>
-        <option value="2:30">Istirahat 2:30 (Dua Jam Setengah)</option>
-    </select>
+  <select id="nama" required>
+    <option value="">-- Pilih Nama Karyawan --</option>
+    <option value="Muhammad Ricki Prayuda">Muhammad Ricki Prayuda</option>
+    <option value="ARFAN ALFARISY">ARFAN ALFARISY</option>
+    <option value="NANDI AZIZ">NANDI AZIZ</option>
+    <option value="ABDUL JAELANI">ABDUL JAELANI</option>
+    <option value="ARIANSYAH">ARIANSYAH</option>
+    <option value="Fransiskus Dewa">Fransiskus Dewa</option>
+    <option value="IMAM FAUZI">IMAM FAUZI</option>
+    <option value="SUHENDI">SUHENDI</option>
+    <option value="Muhammad Adam Azhari">Muhammad Adam Azhari</option>
+    <option value="SANDI YUDA">SANDI YUDA</option>
+    <option value="ADI RONALDI">ADI RONALDI</option>
+    <option value="AGIB IBNU">AGIB IBNU</option>
+    <option value="ELIH">ELIH</option>
+    <option value="RICKI FADILAH">RICKI FADILAH</option>
+    <option value="RAY STEVEN">RAY STEVEN</option>
+    <option value="Dwiki Pradana">Dwiki Pradana</option>
+    <option value="ARMAN">ARMAN</option>
+    <option value="TEGUH">TEGUH</option>
+    <option value="ANDRI . SC">ANDRI . SC</option>
+    <option value="SUHELMI">SUHELMI</option>
+    <option value="ALEX">ALEX</option>
+    <option value="ROY">ROY</option>
+    <option value="AHMAD FAISAL">AHMAD FAISAL</option>
+    <option value="ARDIAS">ARDIAS</option>
+  </select>
 
-    <label for="inputKamera" class="btn-camera" id="labelKamera">Buka Kamera & Ambil Foto</label>
-    <input type="file" id="inputKamera" accept="image/*" capture="user">
+  <select id="keterangan" onchange="cekPilihanBreak()">
+    <option value="IN">Absen Masuk</option>
+    <option value="Break">Absen Break (Istirahat)</option>
+    <option value="OUT">Absen Pulang</option>
+  </select>
 
-    <canvas id="canvas"></canvas>
+  <select id="durasiBreak" style="display: none; background-color: #fff8e1; border-color: #ffc107;">
+    <option value="1:30">Durasi Break 1:30 Jam</option>
+    <option value="2:30">Durasi Break 2:30 Jam</option>
+  </select>
 
-    <button type="button" class="btn-submit" id="btnSubmit">Kirim Absensi</button>
-    <div class="status" id="statusText"></div>
+  <label for="cameraInput" id="labelKamera" class="btn-camera">Ambil Foto Selfie</label>
+  <input type="file" id="cameraInput" accept="image/*" capture="user">
+
+  <canvas id="canvas"></canvas>
+
+  <button id="btnSubmit" class="btn-submit" onclick="kirimAbsen()">Kirim Absensi</button>
+
+  <div id="statusText" class="status"></div>
 </div>
 
 <script>
-    const inputKamera = document.getElementById('inputKamera');
-    const labelKamera = document.getElementById('labelKamera');
-    const canvas = document.getElementById('canvas');
-    const context = canvas.getContext('2d');
-    const btnSubmit = document.getElementById('btnSubmit');
-    const statusText = document.getElementById('statusText');
-    const keteranganSelect = document.getElementById('keterangan');
-    const durasiBreakSelect = document.getElementById('durasiBreak');
-    const namaSelect = document.getElementById('nama');
-    let sudahAmbilFoto = false;
+  const namaSelect = document.getElementById('nama');
+  const keteranganSelect = document.getElementById('keterangan');
+  const durasiBreakSelect = document.getElementById('durasiBreak');
+  const cameraInput = document.getElementById('cameraInput');
+  const labelKamera = document.getElementById('labelKamera');
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  const btnSubmit = document.getElementById('btnSubmit');
+  const statusText = document.getElementById('statusText');
 
-    function cekPilihanBreak() {
-        statusText.innerText = "";
-        if (keteranganSelect.value === "Break") {
-            durasiBreakSelect.style.display = "block";
-            labelKamera.style.display = "none";
-            canvas.style.display = "none";
-            btnSubmit.style.display = "block";
-        } else {
-            durasiBreakSelect.style.display = "none";
-            labelKamera.style.display = "block";
-            if (sudahAmbilFoto) {
-                canvas.style.display = "block";
-                btnSubmit.style.display = "block";
-            } else {
-                canvas.style.display = "none";
-                btnSubmit.style.display = "none";
-            }
-        }
+  function cekPilihanBreak() {
+    const ket = keteranganSelect.value;
+    if (ket === "Break") {
+      durasiBreakSelect.style.display = "block";
+      labelKamera.style.display = "none";
+      canvas.style.display = "none";
+      btnSubmit.style.display = "block";
+    } else {
+      durasiBreakSelect.style.display = "none";
+      labelKamera.style.display = "block";
+      btnSubmit.style.display = (canvas.width > 0 && canvas.style.display === "block") ? "block" : "none";
+    }
+  }
+
+  cameraInput.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      const img = new Image();
+      img.onload = function() {
+        const maxWidth = 600;
+        const scale = maxWidth / img.width;
+        canvas.width = maxWidth;
+        canvas.height = img.height * scale;
+
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.style.display = 'block';
+        btnSubmit.style.display = 'block';
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function kirimAbsen() {
+    const nama = namaSelect.value;
+    if (!nama) {
+      alert("Silakan pilih nama karyawan terlebih dahulu!");
+      return;
     }
 
-    inputKamera.addEventListener('change', function(event) {
-        const nama = namaSelect.value;
-        if (!nama) {
-            alert("Harap pilih Nama Karyawan terlebih dahulu sebelum mengambil foto!");
-            inputKamera.value = "";
-            return;
-        }
+    const keterangan = keteranganSelect.value;
+    const durasiBreak = (keterangan === "Break") ? durasiBreakSelect.value : "";
+    const fotoBase64 = (keterangan === "Break") ? "" : canvas.toDataURL('image/jpeg', 0.8);
 
-        const file = event.target.files[0];
-        if (!file) return;
+    // GANTI LINK DI BAWAH INI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
+    const scriptURL = "https://script.google.com/macros/s/AKfycbxYTCCZbB-S8vz6xXcbjfXU5xehc5uVCLqMvBnayMr3iPGOO5H-02EQe3gm_y0AKGEP/exec";
 
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            const img = new Image();
-            img.onload = function() {
-                const maxWidth = 800;
-                const scale = maxWidth / img.width;
-                canvas.width = maxWidth;
-                canvas.height = img.height * scale;
+    btnSubmit.disabled = true;
+    statusText.style.color = "#007bff";
+    statusText.innerText = "Sedang mengirim absensi...";
 
-                context.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-                const waktu = new Date().toLocaleString('id-ID');
-                context.fillStyle = "rgba(0, 0, 0, 0.65)";
-                context.fillRect(10, canvas.height - 75, canvas.width - 20, 65);
-                context.fillStyle = "white";
-                context.font = "bold 20px Arial";
-                context.fillText(nama + " (" + keteranganSelect.value + ")", 20, canvas.height - 45);
-                context.font = "18px Arial";
-                context.fillText(waktu, 20, canvas.height - 18);
-
-                sudahAmbilFoto = true;
-                canvas.style.display = 'block';
-                btnSubmit.style.display = 'block';
-                labelKamera.innerText = "Foto Ulang";
-                labelKamera.style.backgroundColor = "#6c757d";
-                statusText.innerText = "";
-            };
-            img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
+    fetch(scriptURL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {
+        'Content-Type': 'text/plain'
+      },
+      body: JSON.stringify({
+        nama: nama,
+        keterangan: keterangan,
+        durasiBreak: durasiBreak,
+        foto: fotoBase64
+      })
+    })
+    .then(() => {
+      statusText.style.color = "#28a745";
+      statusText.innerText = "Absensi berhasil tersimpan!";
+      btnSubmit.style.display = 'none';
+      labelKamera.style.display = 'none';
+    })
+    .catch(error => {
+      statusText.style.color = "#dc3545";
+      statusText.innerText = "Gagal mengirim: " + error.message;
+      btnSubmit.disabled = false;
     });
-
-    btnSubmit.addEventListener('click', () => {
-        const nama = namaSelect.value;
-        if (!nama) {
-            alert("Harap pilih Nama Karyawan terlebih dahulu!");
-            return;
-        }
-
-        const keterangan = keteranganSelect.value;
-        const durasiBreak = durasiBreakSelect.value;
-        const fotoBase64 = (keterangan === "Break") ? "" : canvas.toDataURL('image/jpeg', 0.8);
-        
-        const scriptURL = "https://script.google.com/macros/s/AKfycbzOmR0XpHn_I1JK4BKWO352Xi_U6cEP7i4T68m40vIoHmQDvc2t8uS6T4LHLrzjMyMN/exec";
-
-        btnSubmit.disabled = true;
-        statusText.style.color = "#007bff";
-        statusText.innerText = "Sedang mengirim absensi...";
-
-        fetch(scriptURL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: {
-                'Content-Type': 'text/plain'
-            },
-            body: JSON.stringify({ 
-                nama: nama, 
-                keterangan: keterangan, 
-                durasiBreak: durasiBreak,
-                foto: fotoBase64 
-            })
-        })
-        .then(() => {
-            statusText.style.color = "#28a745";
-            statusText.innerText = "Absensi berhasil tersimpan!";
-            btnSubmit.style.display = 'none';
-            labelKamera.style.display = 'none';
-        })
-        .catch(error => {
-            statusText.style.color = "#dc3545";
-            statusText.innerText = "Gagal mengirim: " + error.message;
-            btnSubmit.disabled = false;
-        });
-    });
+  }
 </script>
 
 </body>
