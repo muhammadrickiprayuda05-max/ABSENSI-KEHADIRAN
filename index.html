@@ -8,12 +8,14 @@
     body { font-family: Arial, sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; padding: 20px; margin: 0; }
     .container { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); max-width: 400px; width: 100%; text-align: center; }
     h2 { color: #333; margin-bottom: 15px; }
-    select { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 16px; background-color: white; }
+    select, input[type="password"] { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 16px; background-color: white; }
+    select:disabled { background-color: #e9ecef; color: #333; font-weight: bold; }
     .btn-camera { display: block; width: 100%; padding: 14px; margin-top: 15px; background-color: #007bff; color: white; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; box-sizing: border-box; }
     input[type="file"] { display: none; }
     canvas { width: 100%; border-radius: 8px; margin-top: 15px; display: none; border: 1px solid #ddd; }
     .btn-submit { width: 100%; padding: 14px; margin-top: 12px; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; background-color: #28a745; color: white; display: none; }
     .status { margin-top: 15px; font-size: 14px; font-weight: bold; }
+    .info-lock { font-size: 12px; color: #666; margin-top: -4px; margin-bottom: 8px; display: none; }
   </style>
 </head>
 <body>
@@ -21,59 +23,68 @@
 <div class="container">
   <h2>Absensi Kehadiran</h2>
 
+  <!-- Daftar Nama Karyawan -->
   <select id="nama" required>
     <option value="">-- Pilih Nama Karyawan --</option>
-    <option value="Muhammad Ricki Prayuda">Muhammad Ricki Prayuda</option>
-    <option value="ARFAN ALFARISY">ARFAN ALFARISY</option>
-    <option value="NANDI AZIZ">NANDI AZIZ</option>
-    <option value="ABDUL JAELANI">ABDUL JAELANI</option>
-    <option value="ARIANSYAH">ARIANSYAH</option>
-    <option value="Fransiskus Dewa">Fransiskus Dewa</option>
-    <option value="IMAM FAUZI">IMAM FAUZI</option>
-    <option value="SUHENDI">SUHENDI</option>
-    <option value="Muhammad Adam Azhari">Muhammad Adam Azhari</option>
-    <option value="SANDI YUDA">SANDI YUDA</option>
-    <option value="ADI RONALDI">ADI RONALDI</option>
-    <option value="AGIB IBNU">AGIB IBNU</option>
-    <option value="ELIH">ELIH</option>
-    <option value="RICKI FADILAH">RICKI FADILAH</option>
-    <option value="RAY STEVEN">RAY STEVEN</option>
-    <option value="Dwiki Pradana">Dwiki Pradana</option>
-    <option value="ARMAN">ARMAN</option>
-    <option value="TEGUH">TEGUH</option>
-    <option value="ANDRI . SC">ANDRI . SC</option>
-    <option value="SUHELMI">SUHELMI</option>
-    <option value="ALEX">ALEX</option>
-    <option value="ROY">ROY</option>
-    <option value="AHMAD FAISAL">AHMAD FAISAL</option>
-    <option value="ARDIAS">ARDIAS</option>
   </select>
+  <div id="infoLock" class="info-lock">Perangkat ini terkunci untuk akun Anda.</div>
 
-  <select id="keterangan" onchange="cekPilihanBreak()">
+  <!-- Input PIN Pribadi -->
+  <input type="password" id="pinInput" inputmode="numeric" maxlength="6" placeholder="Masukkan PIN Pribadi Anda" required>
+
+  <!-- Pilihan Status Absensi -->
+  <select id="keterangan">
     <option value="IN">Absen Masuk</option>
-    <option value="Break">Absen Break (Istirahat)</option>
     <option value="OUT">Absen Pulang</option>
   </select>
 
-  <select id="durasiBreak" style="display: none; background-color: #fff8e1; border-color: #ffc107;">
-    <option value="1:30">Durasi Break 1:30 Jam</option>
-    <option value="2:30">Durasi Break 2:30 Jam</option>
-  </select>
-
+  <!-- Tombol Kamera -->
   <label for="cameraInput" id="labelKamera" class="btn-camera">Ambil Foto Selfie</label>
   <input type="file" id="cameraInput" accept="image/*" capture="user">
 
+  <!-- Pratinjau Foto -->
   <canvas id="canvas"></canvas>
 
+  <!-- Tombol Kirim -->
   <button id="btnSubmit" class="btn-submit" onclick="kirimAbsen()">Kirim Absensi</button>
 
   <div id="statusText" class="status"></div>
 </div>
 
 <script>
+  // DAFTAR NAMA & PIN ACAK PRIBADI
+  const daftarKaryawan = {
+    "Muhammad Ricki Prayuda": "4829",
+    "Arfan Alfarisy": "7391",
+    "Nandi Aziz": "1946",
+    "Windy": "8503",
+    "Adi Ronaldi": "3617",
+    "Agib Ibnu": "9274",
+    "Ahmad Faisal": "5082",
+    "ALEXANDER ROBERTO": "6438",
+    "ANDRI SHEF CENGKO": "2795",
+    "Ariansyah": "8160",
+    "Arman": "4509",
+    "Ardias": "7923",
+    "Dwiki Pradana": "3184",
+    "Elih": "6851",
+    "Fransiskus Dewa": "9412",
+    "Riki Fadilah": "2376",
+    "ROY CAVALLERA": "5740",
+    "Suhelmi": "8904",
+    "Teguh": "1628",
+    "Abdul Jailani": "4097",
+    "Muhammad Adam Azhari": "7532",
+    "Ray Steven": "3865",
+    "Suhendi": "9148",
+    "Yudha": "5271",
+    "Imam Fauzi": "6039"
+  };
+
   const namaSelect = document.getElementById('nama');
+  const pinInput = document.getElementById('pinInput');
+  const infoLock = document.getElementById('infoLock');
   const keteranganSelect = document.getElementById('keterangan');
-  const durasiBreakSelect = document.getElementById('durasiBreak');
   const cameraInput = document.getElementById('cameraInput');
   const labelKamera = document.getElementById('labelKamera');
   const canvas = document.getElementById('canvas');
@@ -81,18 +92,20 @@
   const btnSubmit = document.getElementById('btnSubmit');
   const statusText = document.getElementById('statusText');
 
-  function cekPilihanBreak() {
-    const ket = keteranganSelect.value;
-    if (ket === "Break") {
-      durasiBreakSelect.style.display = "block";
-      labelKamera.style.display = "none";
-      canvas.style.display = "none";
-      btnSubmit.style.display = "block";
-    } else {
-      durasiBreakSelect.style.display = "none";
-      labelKamera.style.display = "block";
-      btnSubmit.style.display = (canvas.width > 0 && canvas.style.display === "block") ? "block" : "none";
-    }
+  // Isi otomatis dropdown nama dari daftarKaryawan
+  Object.keys(daftarKaryawan).forEach(nama => {
+    const opt = document.createElement('option');
+    opt.value = nama;
+    opt.textContent = nama;
+    namaSelect.appendChild(opt);
+  });
+
+  // Cek apakah HP ini sudah terkunci ke salah satu nama karyawan
+  const savedUser = localStorage.getItem('absensi_user_terkunci');
+  if (savedUser && daftarKaryawan[savedUser]) {
+    namaSelect.value = savedUser;
+    namaSelect.disabled = true;
+    infoLock.style.display = 'block';
   }
 
   cameraInput.addEventListener('change', function(e) {
@@ -119,17 +132,24 @@
 
   function kirimAbsen() {
     const nama = namaSelect.value;
+    const pin = pinInput.value.trim();
+
     if (!nama) {
       alert("Silakan pilih nama karyawan terlebih dahulu!");
       return;
     }
 
-    const keterangan = keteranganSelect.value;
-    const durasiBreak = (keterangan === "Break") ? durasiBreakSelect.value : "";
-    const fotoBase64 = (keterangan === "Break") ? "" : canvas.toDataURL('image/jpeg', 0.8);
+    // Validasi PIN Pribadi
+    if (pin !== daftarKaryawan[nama]) {
+      alert("PIN salah! Anda hanya dapat melakukan absensi menggunakan nama dan PIN Anda sendiri.");
+      pinInput.value = "";
+      pinInput.focus();
+      return;
+    }
 
-    // GANTI LINK DI BAWAH INI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
-    const scriptURL = "https://script.google.com/macros/s/AKfycbxYTCCZbB-S8vz6xXcbjfXU5xehc5uVCLqMvBnayMr3iPGOO5H-02EQe3gm_y0AKGEP/exec";
+    const keterangan = keteranganSelect.value;
+    const fotoBase64 = canvas.toDataURL('image/jpeg', 0.8);
+    const scriptURL = "https://script.google.com/macros/s/AKfycbwbs7S6gLpd3mBdEsvJEwTNUpXuhFu_W_3jrMMT1UpbrENOZE_9HEfbsJOvXsrXouzG/exec";
 
     btnSubmit.disabled = true;
     statusText.style.color = "#007bff";
@@ -144,15 +164,21 @@
       body: JSON.stringify({
         nama: nama,
         keterangan: keterangan,
-        durasiBreak: durasiBreak,
+        durasiBreak: "",
         foto: fotoBase64
       })
     })
     .then(() => {
+      // Kunci HP ini ke nama karyawan tersebut setelah absen berhasil
+      localStorage.setItem('absensi_user_terkunci', nama);
+      namaSelect.disabled = true;
+      infoLock.style.display = 'block';
+
       statusText.style.color = "#28a745";
-      statusText.innerText = "Absensi berhasil tersimpan!";
+      statusText.innerText = "Absensi " + nama + " berhasil tersimpan!";
       btnSubmit.style.display = 'none';
       labelKamera.style.display = 'none';
+      pinInput.style.display = 'none';
     })
     .catch(error => {
       statusText.style.color = "#dc3545";
