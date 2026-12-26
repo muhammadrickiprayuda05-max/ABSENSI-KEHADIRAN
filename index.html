@@ -23,36 +23,35 @@
 <div class="container">
   <h2>Absensi Kehadiran</h2>
 
-  <!-- Daftar Nama Karyawan -->
   <select id="nama" required>
     <option value="">-- Pilih Nama Karyawan --</option>
   </select>
   <div id="infoLock" class="info-lock">Perangkat ini terkunci untuk akun Anda.</div>
 
-  <!-- Input PIN Pribadi -->
   <input type="password" id="pinInput" inputmode="numeric" maxlength="6" placeholder="Masukkan PIN Pribadi Anda" required>
 
-  <!-- Pilihan Status Absensi -->
   <select id="keterangan">
     <option value="IN">Absen Masuk</option>
     <option value="OUT">Absen Pulang</option>
   </select>
 
-  <!-- Tombol Kamera -->
   <label for="cameraInput" id="labelKamera" class="btn-camera">Ambil Foto Selfie</label>
   <input type="file" id="cameraInput" accept="image/*" capture="user">
 
-  <!-- Pratinjau Foto -->
   <canvas id="canvas"></canvas>
 
-  <!-- Tombol Kirim -->
-  <button id="btnSubmit" class="btn-submit" onclick="kirimAbsen()">Kirim Absensi</button>
+  <button id="btnSubmit" class="btn-submit" onclick="cekLokasiDanKirim()">Kirim Absensi</button>
 
   <div id="statusText" class="status"></div>
 </div>
 
 <script>
-  // DAFTAR NAMA & PIN ACAK PRIBADI
+  // 1. PENGATURAN LOKASI WAREHOUSE WIN
+  const LAT_KANTOR = -6.0812083448906185;
+  const LON_KANTOR = 106.69044478934319;
+  const RADIUS_MAKSIMAL_METER = 150;
+
+  // 2. DAFTAR 25 NAMA & PIN ACAK PRIBADI
   const daftarKaryawan = {
     "Muhammad Ricki Prayuda": "4829",
     "Arfan Alfarisy": "7391",
@@ -73,7 +72,7 @@
     "ROY CAVALLERA": "5740",
     "Suhelmi": "8904",
     "Teguh": "1628",
-    "Abdul Jaelani": "4097",
+    "Abdul Jailani": "4097",
     "Muhammad Adam Azhari": "7532",
     "Ray Steven": "3865",
     "Suhendi": "9148",
@@ -92,7 +91,6 @@
   const btnSubmit = document.getElementById('btnSubmit');
   const statusText = document.getElementById('statusText');
 
-  // Isi otomatis dropdown nama dari daftarKaryawan
   Object.keys(daftarKaryawan).forEach(nama => {
     const opt = document.createElement('option');
     opt.value = nama;
@@ -100,7 +98,6 @@
     namaSelect.appendChild(opt);
   });
 
-  // Cek apakah HP ini sudah terkunci ke salah satu nama karyawan
   const savedUser = localStorage.getItem('absensi_user_terkunci');
   if (savedUser && daftarKaryawan[savedUser]) {
     namaSelect.value = savedUser;
@@ -130,7 +127,19 @@
     reader.readAsDataURL(file);
   });
 
-  function kirimAbsen() {
+  function hitungJarakMeter(lat1, lon1, lat2, lon2) {
+    const R = 6371e3;
+    const rad = Math.PI / 180;
+    const dLat = (lat2 - lat1) * rad;
+    const dLon = (lon2 - lon1) * rad;
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(lat1 * rad) * Math.cos(lat2 * rad) *
+              Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  }
+
+  function cekLokasiDanKirim() {
     const nama = namaSelect.value;
     const pin = pinInput.value.trim();
 
@@ -139,7 +148,6 @@
       return;
     }
 
-    // Validasi PIN Pribadi
     if (pin !== daftarKaryawan[nama]) {
       alert("PIN salah! Anda hanya dapat melakukan absensi menggunakan nama dan PIN Anda sendiri.");
       pinInput.value = "";
@@ -147,20 +155,51 @@
       return;
     }
 
+    if (!navigator.geolocation) {
+      alert("Browser HP Anda tidak mendukung GPS. Gunakan Google Chrome terbaru.");
+      return;
+    }
+
+    btnSubmit.disabled = true;
+    statusText.style.color = "#007bff";
+    statusText.innerText = "Memeriksa lokasi GPS Anda...";
+
+    navigator.geolocation.getCurrentPosition(
+      function(position) {
+        const userLat = position.coords.latitude;
+        const userLon = position.coords.longitude;
+        const jarak = Math.round(hitungJarakMeter(userLat, userLon, LAT_KANTOR, LON_KANTOR));
+
+        if (jarak > RADIUS_MAKSIMAL_METER) {
+          statusText.style.color = "#dc3545";
+          statusText.innerText = "Absensi ditolak! Anda berada " + jarak + " meter dari Warehouse WIN (Maksimal " + RADIUS_MAKSIMAL_METER + "m).";
+          btnSubmit.disabled = false;
+          return;
+        }
+
+        kirimDataKeServer(nama);
+      },
+      function(error) {
+        statusText.style.color = "#dc3545";
+        statusText.innerText = "Gagal membaca lokasi! Pastikan GPS HP aktif dan klik 'Izinkan' saat browser meminta akses lokasi.";
+        btnSubmit.disabled = false;
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+  }
+
+  function kirimDataKeServer(nama) {
     const keterangan = keteranganSelect.value;
     const fotoBase64 = canvas.toDataURL('image/jpeg', 0.8);
     const scriptURL = "https://script.google.com/macros/s/AKfycbwbs7S6gLpd3mBdEsvJEwTNUpXuhFu_W_3jrMMT1UpbrENOZE_9HEfbsJOvXsrXouzG/exec";
 
-    btnSubmit.disabled = true;
     statusText.style.color = "#007bff";
-    statusText.innerText = "Sedang mengirim absensi...";
+    statusText.innerText = "Lokasi valid! Sedang mengirim absensi...";
 
     fetch(scriptURL, {
       method: 'POST',
       mode: 'no-cors',
-      headers: {
-        'Content-Type': 'text/plain'
-      },
+      headers: { 'Content-Type': 'text/plain' },
       body: JSON.stringify({
         nama: nama,
         keterangan: keterangan,
@@ -169,7 +208,6 @@
       })
     })
     .then(() => {
-      // Kunci HP ini ke nama karyawan tersebut setelah absen berhasil
       localStorage.setItem('absensi_user_terkunci', nama);
       namaSelect.disabled = true;
       infoLock.style.display = 'block';
