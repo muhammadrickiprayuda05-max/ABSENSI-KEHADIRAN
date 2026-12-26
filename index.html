@@ -91,6 +91,14 @@
   const btnSubmit = document.getElementById('btnSubmit');
   const statusText = document.getElementById('statusText');
 
+  // Otomatis memilih Absen Masuk sebelum jam 14:00, dan Absen Pulang mulai jam 14:00 ke atas
+  const jamSekarang = new Date().getHours();
+  if (jamSekarang >= 14) {
+    keteranganSelect.value = "OUT";
+  } else {
+    keteranganSelect.value = "IN";
+  }
+
   Object.keys(daftarKaryawan).forEach(nama => {
     const opt = document.createElement('option');
     opt.value = nama;
@@ -191,6 +199,8 @@
   function kirimDataKeServer(nama) {
     const keterangan = keteranganSelect.value;
     const fotoBase64 = canvas.toDataURL('image/jpeg', 0.8);
+    
+    // GANTI BARIS DI BAWAH INI DENGAN URL WEB APP APPS SCRIPT ANDA
     const scriptURL = "https://script.google.com/macros/s/AKfycbwbs7S6gLpd3mBdEsvJEwTNUpXuhFu_W_3jrMMT1UpbrENOZE_9HEfbsJOvXsrXouzG/exec";
 
     statusText.style.color = "#007bff";
