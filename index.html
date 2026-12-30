@@ -35,6 +35,15 @@
     <option value="OUT">Absen Pulang</option>
   </select>
 
+  <select id="jamMasuk" required>
+    <option value="">-- Pilih Jam Masuk --</option>
+    <option value="08:00">08:00</option>
+    <option value="08:30">08:30</option>
+    <option value="10:00">10:00</option>
+    <option value="13:00">13:00</option>
+    <option value="19:00">19:00</option>
+  </select>
+
   <label for="cameraInput" id="labelKamera" class="btn-camera">Ambil Foto Selfie</label>
   <input type="file" id="cameraInput" accept="image/*" capture="user">
 
@@ -84,6 +93,7 @@
   const pinInput = document.getElementById('pinInput');
   const infoLock = document.getElementById('infoLock');
   const keteranganSelect = document.getElementById('keterangan');
+  const jamMasukSelect = document.getElementById('jamMasuk');
   const cameraInput = document.getElementById('cameraInput');
   const labelKamera = document.getElementById('labelKamera');
   const canvas = document.getElementById('canvas');
@@ -98,6 +108,13 @@
   } else {
     keteranganSelect.value = "IN";
   }
+
+  // Sembunyikan pilihan Jam Masuk jika Absen Pulang dipilih
+  function aturTampilanJamMasuk() {
+    jamMasukSelect.style.display = (keteranganSelect.value === "IN") ? "block" : "none";
+  }
+  keteranganSelect.addEventListener('change', aturTampilanJamMasuk);
+  aturTampilanJamMasuk();
 
   Object.keys(daftarKaryawan).forEach(nama => {
     const opt = document.createElement('option');
@@ -150,9 +167,15 @@
   function cekLokasiDanKirim() {
     const nama = namaSelect.value;
     const pin = pinInput.value.trim();
+    const jamMasuk = jamMasukSelect.value;
 
     if (!nama) {
       alert("Silakan pilih nama karyawan terlebih dahulu!");
+      return;
+    }
+
+    if (keteranganSelect.value === "IN" && !jamMasuk) {
+      alert("Silakan pilih Jam Masuk terlebih dahulu!");
       return;
     }
 
@@ -198,6 +221,7 @@
 
   function kirimDataKeServer(nama) {
     const keterangan = keteranganSelect.value;
+    const jamMasuk = (keterangan === "IN") ? jamMasukSelect.value : "";
     const fotoBase64 = canvas.toDataURL('image/jpeg', 0.8);
     
     // GANTI BARIS DI BAWAH INI DENGAN URL WEB APP APPS SCRIPT ANDA
@@ -213,6 +237,7 @@
       body: JSON.stringify({
         nama: nama,
         keterangan: keterangan,
+        jamMasuk: jamMasuk,
         durasiBreak: "",
         foto: fotoBase64
       })
@@ -227,6 +252,7 @@
       btnSubmit.style.display = 'none';
       labelKamera.style.display = 'none';
       pinInput.style.display = 'none';
+      jamMasukSelect.style.display = 'none';
     })
     .catch(error => {
       statusText.style.color = "#dc3545";
